@@ -1,4 +1,4 @@
-# Auto Meter
+# Meter Mitra
 
 A simple offline web app for auto-rickshaw drivers to record trips, kilometres, fares, and daily expenses.
 

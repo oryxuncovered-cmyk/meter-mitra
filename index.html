@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFC400">
-<title>Auto Meter</title>
+<title>Meter Mitra</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -107,7 +107,7 @@ nav button.on b{background:var(--yellow);border-radius:10px;padding:2px 12px}
 </head>
 <body>
 <header>
-  <div class="brand"><i>₹</i><span data-t="appName">Auto Meter</span></div>
+  <div class="brand"><i>₹</i><span data-t="appName">Meter Mitra</span></div>
   <div class="date" id="hdrDate"></div>
 </header>
 
@@ -308,7 +308,7 @@ nav button.on b{background:var(--yellow);border-radius:10px;padding:2px 12px}
 <script>
 /* ---------------- i18n ---------------- */
 const I18N = {
-  en:{appName:"Auto Meter",today:"Today",week:"Week",month:"Month",trip:"Trip",startTrip:"Start trip",endTrip:"End trip",trips:"Trips",km:"km",earned:"Earned",spent:"Spent",net:"In hand",
+  en:{appName:"Meter Mitra",today:"Today",week:"Week",month:"Month",trip:"Trip",startTrip:"Start trip",endTrip:"End trip",trips:"Trips",km:"km",earned:"Earned",spent:"Spent",net:"In hand",
       addTrip:"Add trip",addExpense:"Add expense",time:"Time",waiting:"Waiting",meterFare:"Meter fare",amountReceived:"Amount received",paidBy:"Paid by",cash:"Cash",
       save:"Save",cancel:"Cancel",discard:"Discard",home:"Home",history:"History",report:"Report",settings:"Settings",recent:"Recent",
       fuel:"CNG / Petrol",rent:"Rent",repair:"Repair",food:"Food",other:"Other",share:"Share on WhatsApp",exportCsv:"Download for Excel",
@@ -316,8 +316,8 @@ const I18N = {
       noEntries:"Nothing recorded yet",night:"Night",language:"Language",fareRates:"Fare rates",last7:"Last 7 days (in hand)",amount:"Amount",
       tripDone:"Trip finished",manualTrip:"Add trip",distanceKm:"Distance (km)",saved:"Saved",deleted:"Deleted",perKmEarned:"Earned per km",
       confirmDelete:"Delete this entry?",confirmDiscard:"Discard this trip?",enterAmount:"Enter the amount",manual:"added by hand",expenses:"Expenses",
-      reportFor:"Auto earnings"},
-  kn:{appName:"ಆಟೋ ಮೀಟರ್",today:"ಇಂದು",week:"ವಾರ",month:"ತಿಂಗಳು",trip:"ಸವಾರಿ",startTrip:"ಸವಾರಿ ಶುರು",endTrip:"ಸವಾರಿ ಮುಗಿಸಿ",trips:"ಸವಾರಿಗಳು",km:"ಕಿ.ಮೀ",earned:"ಗಳಿಕೆ",spent:"ಖರ್ಚು",net:"ಕೈಯಲ್ಲಿ",
+      reportFor:"Meter Mitra – auto earnings"},
+  kn:{appName:"ಮೀಟರ್ ಮಿತ್ರ",today:"ಇಂದು",week:"ವಾರ",month:"ತಿಂಗಳು",trip:"ಸವಾರಿ",startTrip:"ಸವಾರಿ ಶುರು",endTrip:"ಸವಾರಿ ಮುಗಿಸಿ",trips:"ಸವಾರಿಗಳು",km:"ಕಿ.ಮೀ",earned:"ಗಳಿಕೆ",spent:"ಖರ್ಚು",net:"ಕೈಯಲ್ಲಿ",
       addTrip:"ಸವಾರಿ ಸೇರಿಸಿ",addExpense:"ಖರ್ಚು ಸೇರಿಸಿ",time:"ಸಮಯ",waiting:"ಕಾಯುವಿಕೆ",meterFare:"ಮೀಟರ್ ದರ",amountReceived:"ಪಡೆದ ಹಣ",paidBy:"ಪಾವತಿ",cash:"ನಗದು",
       save:"ಉಳಿಸಿ",cancel:"ರದ್ದು",discard:"ಬೇಡ",home:"ಮುಖಪುಟ",history:"ಹಿಂದಿನವು",report:"ವರದಿ",settings:"ಸೆಟ್ಟಿಂಗ್ಸ್",recent:"ಇತ್ತೀಚಿನವು",
       fuel:"CNG / ಪೆಟ್ರೋಲ್",rent:"ಬಾಡಿಗೆ",repair:"ರಿಪೇರಿ",food:"ಊಟ",other:"ಇತರೆ",share:"ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಕಳುಹಿಸಿ",exportCsv:"Excel ಗೆ ಡೌನ್‌ಲೋಡ್",
@@ -326,7 +326,7 @@ const I18N = {
       tripDone:"ಸವಾರಿ ಮುಗಿಯಿತು",manualTrip:"ಸವಾರಿ ಸೇರಿಸಿ",distanceKm:"ದೂರ (ಕಿ.ಮೀ)",saved:"ಉಳಿಸಲಾಗಿದೆ",deleted:"ಅಳಿಸಲಾಗಿದೆ",perKmEarned:"ಪ್ರತಿ ಕಿ.ಮೀ ಗಳಿಕೆ",
       confirmDelete:"ಇದನ್ನು ಅಳಿಸಬೇಕೆ?",confirmDiscard:"ಈ ಸವಾರಿ ಬೇಡವೇ?",enterAmount:"ಮೊತ್ತ ನಮೂದಿಸಿ",manual:"ಕೈಯಾರೆ ಸೇರಿಸಿದ್ದು",expenses:"ಖರ್ಚುಗಳು",
       reportFor:"ಆಟೋ ಗಳಿಕೆ"},
-  hi:{appName:"ऑटो मीटर",today:"आज",week:"हफ़्ता",month:"महीना",trip:"सवारी",startTrip:"सवारी शुरू",endTrip:"सवारी खत्म",trips:"सवारियाँ",km:"कि.मी.",earned:"कमाई",spent:"खर्च",net:"हाथ में",
+  hi:{appName:"मीटर मित्र",today:"आज",week:"हफ़्ता",month:"महीना",trip:"सवारी",startTrip:"सवारी शुरू",endTrip:"सवारी खत्म",trips:"सवारियाँ",km:"कि.मी.",earned:"कमाई",spent:"खर्च",net:"हाथ में",
       addTrip:"सवारी जोड़ें",addExpense:"खर्च जोड़ें",time:"समय",waiting:"इंतज़ार",meterFare:"मीटर किराया",amountReceived:"मिली रकम",paidBy:"भुगतान",cash:"नकद",
       save:"सेव करें",cancel:"रद्द",discard:"छोड़ें",home:"होम",history:"इतिहास",report:"रिपोर्ट",settings:"सेटिंग्स",recent:"हाल के",
       fuel:"CNG / पेट्रोल",rent:"किराया (मालिक)",repair:"मरम्मत",food:"खाना",other:"अन्य",share:"व्हाट्सएप पर भेजें",exportCsv:"Excel के लिए डाउनलोड",
@@ -335,7 +335,7 @@ const I18N = {
       tripDone:"सवारी पूरी",manualTrip:"सवारी जोड़ें",distanceKm:"दूरी (कि.मी.)",saved:"सेव हो गया",deleted:"हटा दिया",perKmEarned:"प्रति कि.मी. कमाई",
       confirmDelete:"इसे हटाएँ?",confirmDiscard:"यह सवारी छोड़ें?",enterAmount:"रकम डालें",manual:"हाथ से जोड़ा",expenses:"खर्च",
       reportFor:"ऑटो कमाई"},
-  ta:{appName:"ஆட்டோ மீட்டர்",today:"இன்று",week:"வாரம்",month:"மாதம்",trip:"பயணம்",startTrip:"பயணம் தொடங்கு",endTrip:"பயணம் முடி",trips:"பயணங்கள்",km:"கி.மீ",earned:"வருமானம்",spent:"செலவு",net:"கையில்",
+  ta:{appName:"மீட்டர் மித்ரா",today:"இன்று",week:"வாரம்",month:"மாதம்",trip:"பயணம்",startTrip:"பயணம் தொடங்கு",endTrip:"பயணம் முடி",trips:"பயணங்கள்",km:"கி.மீ",earned:"வருமானம்",spent:"செலவு",net:"கையில்",
       addTrip:"பயணம் சேர்",addExpense:"செலவு சேர்",time:"நேரம்",waiting:"காத்திருப்பு",meterFare:"மீட்டர் கட்டணம்",amountReceived:"பெற்ற தொகை",paidBy:"செலுத்தியது",cash:"ரொக்கம்",
       save:"சேமி",cancel:"ரத்து",discard:"வேண்டாம்",home:"முகப்பு",history:"வரலாறு",report:"அறிக்கை",settings:"அமைப்புகள்",recent:"சமீபத்தியவை",
       fuel:"CNG / பெட்ரோல்",rent:"வாடகை",repair:"பழுது",food:"சாப்பாடு",other:"மற்றவை",share:"வாட்ஸ்அப்பில் அனுப்பு",exportCsv:"Excel-க்கு பதிவிறக்கு",
@@ -702,7 +702,7 @@ $("#btnCsv").onclick = () => {
   const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["﻿"+csv], {type:"text/csv"}));
-  a.download = `auto-meter-${dayKey(Date.now())}.csv`; a.click();
+  a.download = `meter-mitra-${dayKey(Date.now())}.csv`; a.click();
 };
 
 /* ---------------- settings ---------------- */

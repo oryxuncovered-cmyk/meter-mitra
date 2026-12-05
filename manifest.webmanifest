@@ -1,6 +1,6 @@
 {
-  "name": "Auto Meter – trips & earnings",
-  "short_name": "Auto Meter",
+  "name": "Meter Mitra – auto trips & earnings",
+  "short_name": "Meter Mitra",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,5 +1,5 @@
 ﻿// Offline support: serve the app shell from cache, refresh it when online.
-const CACHE = 'auto-meter-v2';
+const CACHE = 'meter-mitra-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', e => {
