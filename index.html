@@ -84,6 +84,25 @@ nav button.on b{background:var(--yellow);border-radius:10px;padding:2px 12px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 .hide{display:none!important}
+.cust{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.cust .top{display:flex;align-items:center;gap:12px;cursor:pointer}
+.cust .av{width:44px;height:44px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;font-weight:800;font-size:19px;flex:none}
+.cust .nm{flex:1;min-width:0}
+.cust .nm b{display:block;font-size:18px}
+.cust .nm small{color:var(--muted);font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cust .bal{text-align:right;font-size:12px;color:var(--muted)}
+.cust .bal b{display:block;font-size:18px;color:var(--green)}
+.cust .bal b.neg{color:var(--red)}
+.cust .acts{display:flex;gap:8px;margin-top:12px}
+.cust .acts button{flex:1;padding:12px 6px;font-size:16px}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 0}
+.mini div{background:var(--bg);border-radius:10px;padding:8px;text-align:center}
+.mini b{display:block;font-size:18px}.mini span{font-size:12px;color:var(--muted)}
+.monthnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.monthnav button{border:2px solid var(--line);background:#fff;border-radius:10px;width:44px;height:40px;font-size:20px;cursor:pointer}
+.monthnav b{font-size:18px}
+.backbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.backbar button{border:0;background:none;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;padding:6px 0}
 </style>
 </head>
 <body>
@@ -166,6 +185,68 @@ nav button.on b{background:var(--yellow);border-radius:10px;padding:2px 12px}
   </div>
 </section>
 
+<!-- REGULAR CUSTOMERS -->
+<section class="view" id="v-cust">
+  <button class="btn primary" id="btnNewCust">＋ <span data-t="addCustomer">Add regular customer</span></button>
+  <div id="custList" style="margin-top:14px"></div>
+</section>
+
+<section class="view" id="v-custEdit">
+  <div class="card">
+    <h2 id="custEditTitle" data-t="addCustomer">Add regular customer</h2>
+    <label class="f" data-t="custName">Name</label>
+    <input class="sm" id="cName" autocomplete="off">
+    <label class="f" data-t="route">Route</label>
+    <input class="sm" id="cRoute" autocomplete="off">
+    <label class="f" data-t="phone">Phone</label>
+    <input class="sm" id="cPhone" type="tel" inputmode="tel" autocomplete="off">
+    <div class="grid2">
+      <div><label class="f" data-t="rate">Fare for one way ₹</label><input class="sm" id="cRate" type="number" inputmode="numeric" min="0"></div>
+      <div><label class="f" data-t="kmOneWay">Km one way</label><input class="sm" id="cKm" type="number" inputmode="decimal" min="0" step="0.1"></div>
+    </div>
+    <div class="row" style="margin-top:18px">
+      <button class="btn ghost" id="btnCustCancel" data-t="cancel">Cancel</button>
+      <button class="btn primary" id="btnCustSave" data-t="save">Save</button>
+    </div>
+    <button class="btn danger hide" id="btnCustDel" style="margin-top:12px" data-t="delCust">Delete customer</button>
+  </div>
+</section>
+
+<section class="view" id="v-custDetail">
+  <div class="backbar"><button id="btnCustBack">‹ <span data-t="customers">Regulars</span></button></div>
+  <div class="cust" id="cdHead"></div>
+  <div class="card">
+    <div class="monthnav"><button id="cdPrev" aria-label="Previous month">‹</button><b id="cdMonth"></b><button id="cdNext" aria-label="Next month">›</button></div>
+    <div class="mini" id="cdMini"></div>
+    <label class="f" data-t="rideDate">Ride date</label>
+    <input class="sm" id="cdDate" type="date">
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="cdOne">＋ <span data-t="oneWay">One way</span></button>
+      <button class="btn" id="cdTwo">＋ <span data-t="roundTrip">Both ways</span></button>
+    </div>
+    <button class="btn green" id="cdPay" style="margin-top:10px">₹ <span data-t="addPayment">Add monthly payment</span></button>
+  </div>
+  <div class="list" id="cdLog"></div>
+</section>
+
+<section class="view" id="v-custPay">
+  <div class="card">
+    <h2 data-t="monthPay">Monthly payment</h2>
+    <p id="cpWho" style="margin:0 0 6px;font-weight:700"></p>
+    <label class="f" data-t="forMonth">For month</label>
+    <input class="sm" id="cpMonth" type="month">
+    <label class="f" data-t="amountReceived">Amount received</label>
+    <input class="amt" id="cpAmt" inputmode="numeric" type="number" min="0" step="1">
+    <div class="chips" id="cpChips" style="margin-top:10px"></div>
+    <label class="f" data-t="paidBy">Paid by</label>
+    <div class="seg" id="cpSeg"><button data-v="cash" class="on" data-t="cash">Cash</button><button data-v="upi">UPI</button></div>
+    <div class="row" style="margin-top:18px">
+      <button class="btn ghost" id="btnCpCancel" data-t="cancel">Cancel</button>
+      <button class="btn green" id="btnCpSave" data-t="save">Save</button>
+    </div>
+  </div>
+</section>
+
 <!-- HISTORY -->
 <section class="view" id="v-history"><div class="list" id="historyList"></div></section>
 
@@ -217,6 +298,7 @@ nav button.on b{background:var(--yellow);border-radius:10px;padding:2px 12px}
 
 <nav id="nav">
   <button data-v="home" class="on"><b>🏠</b><span data-t="home">Home</span></button>
+  <button data-v="cust"><b>👥</b><span data-t="navCust">Regulars</span></button>
   <button data-v="history"><b>📋</b><span data-t="history">History</span></button>
   <button data-v="report"><b>📊</b><span data-t="report">Report</span></button>
   <button data-v="settings"><b>⚙</b><span data-t="settings">Settings</span></button>
@@ -263,7 +345,23 @@ const I18N = {
       confirmDelete:"இதை நீக்கவா?",confirmDiscard:"இந்த பயணம் வேண்டாமா?",enterAmount:"தொகையை உள்ளிடவும்",manual:"கையால் சேர்த்தது",expenses:"செலவுகள்",
       reportFor:"ஆட்டோ வருமானம்"}
 };
-const LANG_NAMES = {en:"English",kn:"ಕನ್ನಡ",hi:"हिन्दी",ta:"தமிழ்"};
+Object.assign(I18N.en, {navCust:"Regulars",customers:"Regular customers",addCustomer:"Add regular customer",custName:"Name",phone:"Phone (optional)",route:"Route (e.g. Home → School)",
+  rate:"Fare one way ₹",kmOneWay:"Km one way (optional)",oneWay:"One way",roundTrip:"Both ways",addPayment:"Add monthly payment",paid:"Paid",used:"Used",balance:"Balance",
+  due:"Due",prepaid:"prepaid",editCust:"Edit",delCust:"Delete customer",monthPay:"Monthly payment",noCust:"No regular customers yet. Add people who pay for the month in advance.",
+  confirmDelCust:"Delete this customer and all their records?",custTrip:"Regular ride",needName:"Enter a name",logged:"Ride recorded",rideDate:"Ride date",forMonth:"For month",rides:"rides",regularsPaid:"Regulars (monthly)"});
+Object.assign(I18N.kn, {navCust:"ಖಾಯಂ",customers:"ಖಾಯಂ ಗ್ರಾಹಕರು",addCustomer:"ಖಾಯಂ ಗ್ರಾಹಕ ಸೇರಿಸಿ",custName:"ಹೆಸರು",phone:"ಫೋನ್ (ಐಚ್ಛಿಕ)",route:"ಮಾರ್ಗ (ಉದಾ: ಮನೆ → ಶಾಲೆ)",
+  rate:"ಒಂದು ಕಡೆ ದರ ₹",kmOneWay:"ಒಂದು ಕಡೆ ಕಿ.ಮೀ (ಐಚ್ಛಿಕ)",oneWay:"ಒಂದು ಕಡೆ",roundTrip:"ಹೋಗಿ-ಬರುವುದು",addPayment:"ತಿಂಗಳ ಹಣ ಸೇರಿಸಿ",paid:"ಪಾವತಿ",used:"ಬಳಸಿದ್ದು",balance:"ಉಳಿಕೆ",
+  due:"ಬಾಕಿ",prepaid:"ಮುಂಗಡ",editCust:"ಬದಲಿಸಿ",delCust:"ಗ್ರಾಹಕರನ್ನು ಅಳಿಸಿ",monthPay:"ತಿಂಗಳ ಪಾವತಿ",noCust:"ಇನ್ನೂ ಖಾಯಂ ಗ್ರಾಹಕರಿಲ್ಲ. ತಿಂಗಳಿಗೆ ಮುಂಗಡ ಕೊಡುವವರನ್ನು ಸೇರಿಸಿ.",
+  confirmDelCust:"ಈ ಗ್ರಾಹಕ ಮತ್ತು ಅವರ ಎಲ್ಲಾ ದಾಖಲೆಗಳನ್ನು ಅಳಿಸಬೇಕೆ?",custTrip:"ಖಾಯಂ ಸವಾರಿ",needName:"ಹೆಸರು ನಮೂದಿಸಿ",logged:"ಸವಾರಿ ದಾಖಲಾಯಿತು",rideDate:"ಸವಾರಿ ದಿನಾಂಕ",forMonth:"ಯಾವ ತಿಂಗಳು",rides:"ಸವಾರಿ",regularsPaid:"ಖಾಯಂ ಗ್ರಾಹಕರು (ತಿಂಗಳು)"});
+Object.assign(I18N.hi, {navCust:"रेगुलर",customers:"रेगुलर ग्राहक",addCustomer:"रेगुलर ग्राहक जोड़ें",custName:"नाम",phone:"फ़ोन (वैकल्पिक)",route:"रास्ता (जैसे घर → स्कूल)",
+  rate:"एक तरफ़ का किराया ₹",kmOneWay:"एक तरफ़ कि.मी. (वैकल्पिक)",oneWay:"एक तरफ़",roundTrip:"आना-जाना",addPayment:"महीने का पैसा जोड़ें",paid:"जमा",used:"इस्तेमाल",balance:"बचा हुआ",
+  due:"बकाया",prepaid:"एडवांस",editCust:"बदलें",delCust:"ग्राहक हटाएँ",monthPay:"महीने का भुगतान",noCust:"अभी कोई रेगुलर ग्राहक नहीं। महीने का एडवांस देने वालों को जोड़ें।",
+  confirmDelCust:"यह ग्राहक और उनके सारे रिकॉर्ड हटाएँ?",custTrip:"रेगुलर सवारी",needName:"नाम डालें",logged:"सवारी दर्ज",rideDate:"सवारी की तारीख",forMonth:"किस महीने का",rides:"सवारी",regularsPaid:"रेगुलर ग्राहक (महीना)"});
+Object.assign(I18N.ta, {navCust:"வாடிக்கை",customers:"வழக்கமான வாடிக்கையாளர்கள்",addCustomer:"வாடிக்கையாளர் சேர்",custName:"பெயர்",phone:"தொலைபேசி (விருப்பம்)",route:"வழி (எ.கா. வீடு → பள்ளி)",
+  rate:"ஒரு வழி கட்டணம் ₹",kmOneWay:"ஒரு வழி கி.மீ (விருப்பம்)",oneWay:"ஒரு வழி",roundTrip:"போக-வர",addPayment:"மாத பணம் சேர்",paid:"செலுத்தியது",used:"பயன்படுத்தியது",balance:"மீதம்",
+  due:"நிலுவை",prepaid:"முன்பணம்",editCust:"திருத்து",delCust:"வாடிக்கையாளரை நீக்கு",monthPay:"மாத கட்டணம்",noCust:"இன்னும் வழக்கமான வாடிக்கையாளர் இல்லை. மாத முன்பணம் தருபவர்களைச் சேர்க்கவும்.",
+  confirmDelCust:"இந்த வாடிக்கையாளர் மற்றும் அனைத்து பதிவுகளையும் நீக்கவா?",custTrip:"வழக்கமான பயணம்",needName:"பெயரை உள்ளிடவும்",logged:"பயணம் பதிவானது",rideDate:"பயண தேதி",forMonth:"எந்த மாதம்",rides:"பயணம்",regularsPaid:"வழக்கமானவர்கள் (மாதம்)"});
+const LANG_NAMES ={en:"English",kn:"ಕನ್ನಡ",hi:"हिन्दी",ta:"தமிழ்"};
 
 /* ---------------- storage ---------------- */
 const DEFAULT_SETTINGS = {lang:"en",minFare:36,minKm:2,perKm:18,waitPer15:10,freeWait:5,nightMult:1.5,nightFrom:22,nightTo:5};
@@ -271,7 +369,10 @@ function load(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.par
 function store(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 let S = Object.assign({}, DEFAULT_SETTINGS, load("am_settings", {}));
 let DB = load("am_data", {trips:[], expenses:[]});
+DB.customers ||= []; DB.custTrips ||= []; DB.custPays ||= [];
 const saveDB = () => store("am_data", DB);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const custById = id => DB.customers.find(c => c.id === id);
 const saveS = () => store("am_settings", S);
 
 const t = k => (I18N[S.lang] && I18N[S.lang][k]) || I18N.en[k] || k;
@@ -300,13 +401,16 @@ let current = "home";
 function show(v){
   current = v;
   $$(".view").forEach(el => el.classList.toggle("on", el.id === "v-" + v));
-  $$("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
-  $("#nav").classList.toggle("hide", v === "trip" || v === "fare" || v === "exp");
+  const tab = v.startsWith("cust") ? "cust" : v;
+  $$("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === tab));
+  $("#nav").classList.toggle("hide", ["trip","fare","exp","custEdit","custPay"].includes(v));
   window.scrollTo(0,0);
   if (v === "home") renderHome();
   if (v === "history") renderHistory();
   if (v === "report") renderReport();
   if (v === "settings") renderSettings();
+  if (v === "cust") renderCustList();
+  if (v === "custDetail") renderCustDetail();
 }
 $$("#nav button").forEach(b => b.onclick = () => show(b.dataset.v));
 
@@ -320,10 +424,15 @@ function applyLang(){
 function totals(fromTs, toTs){
   const tr = DB.trips.filter(x => x.end >= fromTs && x.end < toTs);
   const ex = DB.expenses.filter(x => x.ts >= fromTs && x.ts < toTs);
-  const earned = tr.reduce((a,x)=>a+x.amount,0), spent = ex.reduce((a,x)=>a+x.amount,0);
+  const ct = DB.custTrips.filter(x => x.ts >= fromTs && x.ts < toTs);
+  const cp = DB.custPays.filter(x => x.ts >= fromTs && x.ts < toTs);
+  const regulars = cp.reduce((a,x)=>a+x.amount,0);
+  const earned = tr.reduce((a,x)=>a+x.amount,0) + regulars, spent = ex.reduce((a,x)=>a+x.amount,0);
   const byCat = {}; ex.forEach(x => byCat[x.cat] = (byCat[x.cat]||0) + x.amount);
-  return {trips:tr.length, km:tr.reduce((a,x)=>a+(x.km||0),0), earned, spent, net:earned-spent,
-          cash:tr.filter(x=>x.pay==="cash").reduce((a,x)=>a+x.amount,0), upi:tr.filter(x=>x.pay==="upi").reduce((a,x)=>a+x.amount,0), byCat};
+  const ctKm = ct.reduce((a,x)=>a + x.legs * ((custById(x.cid)||{}).km || 0), 0);
+  const payOf = m => tr.filter(x=>x.pay===m).reduce((a,x)=>a+x.amount,0) + cp.filter(x=>x.pay===m).reduce((a,x)=>a+x.amount,0);
+  return {trips:tr.length + ct.reduce((a,x)=>a+x.legs,0), km:tr.reduce((a,x)=>a+(x.km||0),0) + ctKm, earned, spent, net:earned-spent,
+          cash:payOf("cash"), upi:payOf("upi"), regulars, byCat};
 }
 const startOfDay = (d=new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 function range(kind){
@@ -347,9 +456,21 @@ function renderHome(){
 const CATS = [["fuel","⛽"],["rent","🔑"],["repair","🔧"],["food","🍛"],["other","•"]];
 const catIcon = c => (CATS.find(x=>x[0]===c)||["","•"])[1];
 function allItems(){
-  return [...DB.trips.map(x=>({...x,kind:"trip",ts:x.end})), ...DB.expenses.map(x=>({...x,kind:"exp"}))].sort((a,b)=>b.ts-a.ts);
+  return [...DB.trips.map(x=>({...x,kind:"trip",ts:x.end})), ...DB.expenses.map(x=>({...x,kind:"exp"})),
+          ...DB.custTrips.map(x=>({...x,kind:"ctrip"})), ...DB.custPays.map(x=>({...x,kind:"cpay"}))].sort((a,b)=>b.ts-a.ts);
 }
+const itemNet = x => x.kind === "exp" ? -x.amount : x.kind === "ctrip" ? 0 : x.amount;
 function itemHTML(x){
+  if (x.kind === "ctrip"){
+    const c = custById(x.cid) || {name:"?", rate:0};
+    return `<div class="item"><div class="ic">👥</div><div class="mid">${esc(c.name)}<small>${hhmm(x.ts)} · ${t(x.legs===2?"roundTrip":"oneWay")} · ${t("prepaid")}</small></div><div class="amt" style="color:var(--muted)">${rs(x.legs*(x.rate ?? c.rate))}</div><button data-del="ctrip:${x.id}" aria-label="Delete">✕</button></div>`;
+  }
+  if (x.kind === "cpay"){
+    const c = custById(x.cid) || {name:"?"};
+    const [y,m] = x.month.split("-");
+    const mon = new Date(+y, +m-1, 1).toLocaleDateString(S.lang==="en"?"en-IN":S.lang+"-IN",{month:"short"});
+    return `<div class="item"><div class="ic">💰</div><div class="mid">${esc(c.name)}<small>${t("monthPay")} · ${mon} · ${x.pay==="upi"?"UPI":t("cash")}</small></div><div class="amt in">+${rs(x.amount)}</div><button data-del="cpay:${x.id}" aria-label="Delete">✕</button></div>`;
+  }
   if (x.kind === "trip"){
     const sub = `${hhmm(x.ts)} · ${(x.km||0).toFixed(1)} ${t("km")} · ${x.pay === "upi" ? "UPI" : t("cash")}${x.manual ? " · " + t("manual") : ""}`;
     return `<div class="item"><div class="ic">🛺</div><div class="mid">${t("trip")}<small>${sub}</small></div><div class="amt in">+${rs(x.amount)}</div><button data-del="trip:${x.id}" aria-label="Delete">✕</button></div>`;
@@ -360,7 +481,8 @@ function bindDeletes(root){
   root.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
     if (!confirm(t("confirmDelete"))) return;
     const [k,id] = b.dataset.del.split(":");
-    if (k === "trip") DB.trips = DB.trips.filter(x=>x.id!==id); else DB.expenses = DB.expenses.filter(x=>x.id!==id);
+    const key = {trip:"trips", exp:"expenses", ctrip:"custTrips", cpay:"custPays"}[k];
+    DB[key] = DB[key].filter(x=>x.id!==id);
     saveDB(); toast(t("deleted")); show(current);
   });
 }
@@ -520,7 +642,7 @@ function renderHistory(){
   items.forEach(x => (groups[dayKey(x.ts)] ||= []).push(x));
   $("#historyList").innerHTML = Object.entries(groups).map(([k, arr]) => {
     const d = new Date(k+"T00:00");
-    const net = arr.reduce((a,x)=>a + (x.kind==="trip" ? x.amount : -x.amount), 0);
+    const net = arr.reduce((a,x)=>a + itemNet(x), 0);
     const label = d.toLocaleDateString(S.lang==="en"?"en-IN":S.lang+"-IN",{weekday:"short",day:"numeric",month:"short"});
     return `<div class="day"><span>${label}</span><small>${t("net")}: ${rs(net)}</small></div>` + arr.map(itemHTML).join("");
   }).join("");
@@ -541,6 +663,7 @@ function renderReport(){
     <div class="kv" style="margin-top:10px"><span>${t("earned")}</span><b style="color:var(--green)">${rs(T.earned)}</b></div>
     <div class="kv"><span>&nbsp;&nbsp;${t("cash")}</span><b>${rs(T.cash)}</b></div>
     <div class="kv"><span>&nbsp;&nbsp;UPI</span><b>${rs(T.upi)}</b></div>
+    ${T.regulars ? `<div class="kv"><span>&nbsp;&nbsp;👥 ${t("regularsPaid")}</span><b>${rs(T.regulars)}</b></div>` : ""}
     ${cats}
     <div class="kv"><span>${t("perKmEarned")}</span><b>${T.km > 0 ? rs(T.earned/T.km) : "–"}</b></div>
     <div class="net"><span>${t("net")}</span><b class="${T.net<0?"neg":""}">${rs(T.net)}</b></div>`;
@@ -569,9 +692,13 @@ $("#btnShare").onclick = async () => {
 };
 $("#btnCsv").onclick = () => {
   const rows = [["date","time","type","category","km","meter_fare","amount","payment"]];
-  allItems().slice().reverse().forEach(x => rows.push(x.kind==="trip"
-    ? [dayKey(x.ts), hhmm(x.ts), "trip", x.manual?"manual":"gps", (x.km||0).toFixed(2), x.meter ?? "", x.amount, x.pay]
-    : [dayKey(x.ts), hhmm(x.ts), "expense", x.cat, "", "", -x.amount, ""]));
+  allItems().slice().reverse().forEach(x => {
+    const c = custById(x.cid) || {};
+    rows.push(x.kind==="trip" ? [dayKey(x.ts), hhmm(x.ts), "trip", x.manual?"manual":"gps", (x.km||0).toFixed(2), x.meter ?? "", x.amount, x.pay]
+      : x.kind==="ctrip" ? [dayKey(x.ts), hhmm(x.ts), "regular_ride", c.name||"", ((c.km||0)*x.legs).toFixed(2), x.legs*(x.rate ?? c.rate ?? 0), 0, "prepaid"]
+      : x.kind==="cpay" ? [dayKey(x.ts), hhmm(x.ts), "regular_payment_"+x.month, c.name||"", "", "", x.amount, x.pay]
+      : [dayKey(x.ts), hhmm(x.ts), "expense", x.cat, "", "", -x.amount, ""]);
+  });
   const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["﻿"+csv], {type:"text/csv"}));
@@ -586,7 +713,7 @@ function renderSettings(){
 }
 $("#btnClear").onclick = () => {
   if (!confirm("Delete ALL trips and expenses from this phone? This cannot be undone.")) return;
-  DB = {trips:[], expenses:[]}; saveDB(); toast(t("deleted")); show("home");
+  DB = {trips:[], expenses:[], customers:[], custTrips:[], custPays:[]}; saveDB(); toast(t("deleted")); show("home");
 };
 $("#btnSample").onclick = () => {
   const sod = startOfDay();
@@ -602,7 +729,143 @@ $("#btnSample").onclick = () => {
     if (base + 8*3600e3 < Date.now()) DB.expenses.push({id:uid(), ts:base+8*3600e3, cat:"fuel", amount:300+Math.round(Math.random()*150)});
     if (base + 21*3600e3 < Date.now() && d%2===0) DB.expenses.push({id:uid(), ts:base+21*3600e3, cat:"food", amount:80+Math.round(Math.random()*40)});
   }
+  // one sample regular customer: prepaid this month, school run on weekdays
+  const cid = uid(), now = new Date(), mk = monthKey(now);
+  DB.customers.push({id:cid, name:"Sample – School kids", route:"Home → School", phone:"", rate:180, km:4.5});
+  DB.custPays.push({id:uid(), cid, ts:new Date(now.getFullYear(), now.getMonth(), 1, 9).getTime(), month:mk, amount:360*22, pay:"upi"});
+  for (let d=1; d<=now.getDate(); d++){
+    const day = new Date(now.getFullYear(), now.getMonth(), d, 8, 30);
+    if (day.getDay() === 0 || day.getDay() === 6 || day > now) continue;
+    DB.custTrips.push({id:uid(), cid, ts:day.getTime(), legs:2, rate:180});
+  }
   saveDB(); toast(t("saved")); show("report");
+};
+
+/* ---------------- regular customers ---------------- */
+const monthKey = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0");
+function monthRange(mk){ const [y,m] = mk.split("-").map(Number); return [new Date(y,m-1,1).getTime(), new Date(y,m,1).getTime()]; }
+function custMonth(cid, mk){
+  const [a,b] = monthRange(mk);
+  const trips = DB.custTrips.filter(x => x.cid===cid && x.ts>=a && x.ts<b);
+  const c = custById(cid);
+  const paid = DB.custPays.filter(x => x.cid===cid && x.month===mk).reduce((s,x)=>s+x.amount,0);
+  const used = trips.reduce((s,x)=>s + x.legs*(x.rate ?? c.rate), 0);
+  return {trips, rides:trips.reduce((s,x)=>s+x.legs,0), paid, used, bal:paid-used};
+}
+const monthLabel = mk => { const [y,m] = mk.split("-"); return new Date(+y, +m-1, 1).toLocaleDateString(S.lang==="en"?"en-IN":S.lang+"-IN",{month:"long",year:"numeric"}); };
+const balHTML = bal => `<b class="${bal<0?"neg":""}">${rs(Math.abs(bal))}</b>${bal<0?t("due"):t("balance")}`;
+
+function logRide(cid, legs, ts){
+  const c = custById(cid);
+  DB.custTrips.push({id:uid(), cid, ts: ts || Date.now(), legs, rate:c.rate});
+  saveDB(); toast(t("logged") + " · " + t(legs===2?"roundTrip":"oneWay"));
+}
+
+function renderCustList(){
+  const mk = monthKey(new Date());
+  if (!DB.customers.length){ $("#custList").innerHTML = `<div class="empty">${t("noCust")}</div>`; return; }
+  $("#custList").innerHTML = DB.customers.map(c => {
+    const M = custMonth(c.id, mk);
+    return `<div class="cust">
+      <div class="top" data-open="${c.id}">
+        <div class="av">${esc(c.name.trim().charAt(0).toUpperCase())}</div>
+        <div class="nm"><b>${esc(c.name)}</b><small>${esc(c.route||"")}${c.route?" · ":""}${rs(c.rate)} / ${t("oneWay")} · ${M.rides} ${t("rides")}</small></div>
+        <div class="bal">${balHTML(M.bal)}</div>
+      </div>
+      <div class="acts">
+        <button class="btn" data-log="${c.id}:1">＋ ${t("oneWay")}</button>
+        <button class="btn" data-log="${c.id}:2">＋ ${t("roundTrip")}</button>
+      </div></div>`;
+  }).join("");
+  $$("#custList [data-open]").forEach(el => el.onclick = () => { cdId = el.dataset.open; cdMonth = mk; show("custDetail"); });
+  $$("#custList [data-log]").forEach(el => el.onclick = () => { const [id,l] = el.dataset.log.split(":"); logRide(id, +l); renderCustList(); });
+}
+
+let editId = null;
+function openCustEdit(id){
+  editId = id; const c = id ? custById(id) : {name:"", route:"", phone:"", rate:180, km:""};
+  $("#custEditTitle").textContent = t(id ? "editCust" : "addCustomer");
+  $("#cName").value = c.name; $("#cRoute").value = c.route||""; $("#cPhone").value = c.phone||"";
+  $("#cRate").value = c.rate; $("#cKm").value = c.km || "";
+  $("#btnCustDel").classList.toggle("hide", !id);
+  show("custEdit"); if (!id) setTimeout(()=>$("#cName").focus(), 50);
+}
+$("#btnNewCust").onclick = () => openCustEdit(null);
+$("#btnCustCancel").onclick = () => show(editId ? "custDetail" : "cust");
+$("#btnCustSave").onclick = () => {
+  const name = $("#cName").value.trim();
+  if (!name){ toast(t("needName")); $("#cName").focus(); return; }
+  const data = {name, route:$("#cRoute").value.trim(), phone:$("#cPhone").value.trim(), rate: Math.round(parseFloat($("#cRate").value)||0), km: parseFloat($("#cKm").value)||0};
+  if (editId) Object.assign(custById(editId), data); else DB.customers.push({id:uid(), ...data});
+  saveDB(); toast(t("saved")); show(editId ? "custDetail" : "cust");
+};
+$("#btnCustDel").onclick = () => {
+  if (!confirm(t("confirmDelCust"))) return;
+  DB.customers = DB.customers.filter(c => c.id !== editId);
+  DB.custTrips = DB.custTrips.filter(x => x.cid !== editId);
+  DB.custPays = DB.custPays.filter(x => x.cid !== editId);
+  saveDB(); toast(t("deleted")); show("cust");
+};
+
+let cdId = null, cdMonth = monthKey(new Date());
+function renderCustDetail(){
+  const c = custById(cdId); if (!c) return show("cust");
+  const M = custMonth(c.id, cdMonth);
+  const tel = c.phone ? ` · <a href="tel:${esc(c.phone)}" style="color:var(--blue)">${esc(c.phone)}</a>` : "";
+  $("#cdHead").innerHTML = `<div class="top"><div class="av">${esc(c.name.trim().charAt(0).toUpperCase())}</div>
+    <div class="nm"><b>${esc(c.name)}</b><small>${esc(c.route||"")}${c.route?" · ":""}${rs(c.rate)} / ${t("oneWay")}${tel}</small></div>
+    <button class="chip" id="cdEdit">✎ ${t("editCust")}</button></div>`;
+  $("#cdEdit").onclick = () => openCustEdit(c.id);
+  $("#cdMonth").textContent = monthLabel(cdMonth);
+  $("#cdNext").disabled = cdMonth >= monthKey(new Date());
+  $("#cdMini").innerHTML = `<div><b>${rs(M.paid)}</b><span>${t("paid")}</span></div>
+    <div><b>${rs(M.used)}</b><span>${t("used")} · ${M.rides} ${t("rides")}</span></div>
+    <div><b style="color:${M.bal<0?"var(--red)":"var(--green)"}">${rs(Math.abs(M.bal))}</b><span>${M.bal<0?t("due"):t("balance")}</span></div>`;
+  const today = new Date(), [a,b] = monthRange(cdMonth);
+  const def = cdMonth === monthKey(today) ? today : new Date(b - 864e5);
+  $("#cdDate").value = dayKey(def.getTime()); $("#cdDate").min = dayKey(a); $("#cdDate").max = dayKey(Math.min(b - 1, Date.now()));
+  const items = [...M.trips.map(x=>({...x,kind:"ctrip"})), ...DB.custPays.filter(x=>x.cid===c.id && x.month===cdMonth).map(x=>({...x,kind:"cpay"}))].sort((p,q)=>q.ts-p.ts);
+  const groups = {}; items.forEach(x => (groups[dayKey(x.ts)] ||= []).push(x));
+  $("#cdLog").innerHTML = items.length ? Object.entries(groups).map(([k,arr]) => {
+    const label = new Date(k+"T00:00").toLocaleDateString(S.lang==="en"?"en-IN":S.lang+"-IN",{weekday:"short",day:"numeric",month:"short"});
+    return `<div class="day"><span>${label}</span></div>` + arr.map(itemHTML).join("");
+  }).join("") : `<div class="empty">${t("noEntries")}</div>`;
+  bindDeletes($("#cdLog"));
+}
+$("#btnCustBack").onclick = () => show("cust");
+const shiftMonth = n => { const [y,m] = cdMonth.split("-").map(Number); cdMonth = monthKey(new Date(y, m-1+n, 1)); renderCustDetail(); };
+$("#cdPrev").onclick = () => shiftMonth(-1);
+$("#cdNext").onclick = () => shiftMonth(1);
+function cdLog(legs){
+  const d = $("#cdDate").value, isToday = d === dayKey(Date.now());
+  const ts = isToday ? Date.now() : new Date(d + "T09:00").getTime();
+  logRide(cdId, legs, ts); renderCustDetail();
+}
+$("#cdOne").onclick = () => cdLog(1);
+$("#cdTwo").onclick = () => cdLog(2);
+
+let cpPay = "cash";
+$("#cdPay").onclick = () => {
+  const c = custById(cdId);
+  $("#cpWho").textContent = c.name;
+  $("#cpMonth").value = cdMonth;
+  const last = DB.custPays.filter(x => x.cid === c.id).sort((p,q)=>q.ts-p.ts)[0];
+  $("#cpAmt").value = last ? last.amount : "";
+  const opts = [...new Set([last && last.amount, c.rate*2*20, c.rate*2*22, c.rate*2*26].filter(Boolean))];
+  $("#cpChips").innerHTML = opts.map(v => `<button class="chip" data-v="${v}">${rs(v)}${v%(c.rate*2)===0 && v!==(last&&last.amount) ? ` <small style="font-weight:600;color:var(--muted)">(${v/(c.rate*2)}d)</small>` : ""}</button>`).join("");
+  $$("#cpChips .chip").forEach(b => b.onclick = () => { $("#cpAmt").value = b.dataset.v; $$("#cpChips .chip").forEach(x=>x.classList.toggle("on", x===b)); });
+  cpPay = last ? last.pay : "cash";
+  $$("#cpSeg button").forEach(b => b.classList.toggle("on", b.dataset.v === cpPay));
+  show("custPay");
+};
+$$("#cpSeg button").forEach(b => b.onclick = () => { cpPay = b.dataset.v; $$("#cpSeg button").forEach(x=>x.classList.toggle("on", x===b)); });
+$("#btnCpCancel").onclick = () => show("custDetail");
+$("#btnCpSave").onclick = () => {
+  const amount = Math.round(parseFloat($("#cpAmt").value));
+  if (!(amount > 0)){ toast(t("enterAmount")); return; }
+  const month = $("#cpMonth").value || cdMonth;
+  DB.custPays.push({id:uid(), cid:cdId, ts:Date.now(), month, amount, pay:cpPay});
+  saveDB(); toast(t("saved")); cdMonth = month; show("custDetail");
 };
 
 /* ---------------- boot ---------------- */
