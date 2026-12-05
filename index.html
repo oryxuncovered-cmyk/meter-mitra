@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFC400">
+<title>Auto Meter</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#F6F4EE; --card:#FFFFFF; --ink:#141414; --muted:#5E5A52; --line:#E2DED3;
+  --yellow:#FFC400; --yellow-d:#E0AC00; --green:#0E7A3E; --red:#B42318; --blue:#1D4ED8;
+  --radius:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Kannada","Noto Sans Devanagari","Noto Sans Tamil",sans-serif}
+body{min-height:100vh;padding-bottom:84px}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}
+header .brand i{width:30px;height:30px;border-radius:8px;background:var(--yellow);display:grid;place-items:center;font-style:normal;color:#000;font-size:17px}
+header .date{font-size:13px;opacity:.8}
+main{max-width:520px;margin:0 auto;padding:16px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.big-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;border:0;border-radius:20px;padding:26px 16px;font-size:24px;font-weight:800;cursor:pointer;background:var(--yellow);color:#000;box-shadow:0 4px 0 var(--yellow-d)}
+.big-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--yellow-d)}
+.big-btn.stop{background:var(--red);color:#fff;box-shadow:0 4px 0 #7a1810}
+.btn{border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:14px;padding:14px 12px;font-size:17px;font-weight:700;cursor:pointer;width:100%}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.green{background:var(--green);border-color:var(--green);color:#fff}
+.btn.ghost{border-color:var(--line);color:var(--muted);font-weight:600}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--bg);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:24px;line-height:1.15}
+.stat span{font-size:13px;color:var(--muted)}
+.net{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.net b{font-size:30px;color:var(--green)}
+.net b.neg{color:var(--red)}
+.live{text-align:center}
+.live .km{font-size:64px;font-weight:800;line-height:1;margin:8px 0 2px}
+.live .unit{font-size:18px;color:var(--muted)}
+.live .fare{font-size:44px;font-weight:800;color:var(--green);margin-top:6px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px;border-radius:99px;background:var(--bg);color:var(--muted)}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:#bbb}
+.pill.ok .dot{background:var(--green)}.pill.bad .dot{background:var(--red)}
+.note{font-size:13px;color:var(--muted);text-align:center;margin-top:10px}
+label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 6px;font-weight:600}
+input.amt{width:100%;font-size:40px;font-weight:800;padding:10px 14px;border:2px solid var(--ink);border-radius:14px;text-align:center;background:#fff;color:var(--ink)}
+input.sm,select.sm{width:100%;font-size:17px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-size:16px;font-weight:700;cursor:pointer;color:var(--ink)}
+.chip.on{border-color:var(--ink);background:var(--yellow)}
+.seg{display:flex;border:2px solid var(--ink);border-radius:14px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;padding:14px;font-size:18px;font-weight:800;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--ink);color:#fff}
+.list .day{display:flex;justify-content:space-between;font-weight:700;margin:18px 2px 8px}
+.list .day small{font-weight:600;color:var(--muted)}
+.item{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.item .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:19px;background:var(--bg);flex:none}
+.item .mid{flex:1;min-width:0}
+.item .mid small{display:block;color:var(--muted);font-size:13px}
+.item .amt{font-weight:800;font-size:18px}
+.item .amt.in{color:var(--green)}.item .amt.out{color:var(--red)}
+.item button{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 6px}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:140px;margin-top:8px}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--muted)}
+.bars .b i{display:block;width:100%;background:var(--green);border-radius:6px 6px 0 0;min-height:2px}
+.bars .b i.neg{background:var(--red)}
+.bars .b em{font-style:normal;font-weight:700;color:var(--ink);font-size:11px;margin-bottom:3px}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav button{flex:1;border:0;background:none;padding:6px 2px;font-size:12px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button b{font-size:22px;line-height:1}
+nav button.on{color:var(--ink)}
+nav button.on b{background:var(--yellow);border-radius:10px;padding:2px 12px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><i>₹</i><span data-t="appName">Auto Meter</span></div>
+  <div class="date" id="hdrDate"></div>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="view on" id="v-home">
+  <button class="big-btn" id="btnStart">▶ <span data-t="startTrip">Start trip</span></button>
+  <div class="row" style="margin-top:12px">
+    <button class="btn" id="btnAddTrip">＋ <span data-t="addTrip">Add trip</span></button>
+    <button class="btn" id="btnAddExp">－ <span data-t="addExpense">Add expense</span></button>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h2 data-t="today">Today</h2>
+    <div class="stats">
+      <div class="stat"><b id="tTrips">0</b><span data-t="trips">Trips</span></div>
+      <div class="stat"><b id="tKm">0</b><span data-t="km">km</span></div>
+      <div class="stat"><b id="tEarned">₹0</b><span data-t="earned">Earned</span></div>
+      <div class="stat"><b id="tSpent">₹0</b><span data-t="spent">Spent</span></div>
+    </div>
+    <div class="net"><span data-t="net">In hand</span><b id="tNet">₹0</b></div>
+  </div>
+  <h2 style="margin-left:2px" data-t="recent">Recent</h2>
+  <div class="list" id="recentList"></div>
+</section>
+
+<!-- ACTIVE TRIP -->
+<section class="view" id="v-trip">
+  <div class="card live">
+    <span class="pill" id="gpsPill"><span class="dot"></span><span id="gpsText">GPS</span></span>
+    <div class="km" id="liveKm">0.00</div><div class="unit" data-t="km">km</div>
+    <div class="fare" id="liveFare">₹0</div>
+    <div class="unit" data-t="meterFare">Meter fare</div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="stat"><b id="liveTime">0:00</b><span data-t="time">Time</span></div>
+      <div class="stat"><b id="liveWait">0 min</b><span data-t="waiting">Waiting</span></div>
+    </div>
+    <div class="pill hide" id="nightPill" style="margin-top:10px">🌙 <span data-t="night">Night</span> ×<span id="nightMult"></span></div>
+  </div>
+  <button class="big-btn stop" id="btnEnd">■ <span data-t="endTrip">End trip</span></button>
+  <p class="note" data-t="keepOpen">Keep this screen open during the trip</p>
+</section>
+
+<!-- FARE CONFIRM / MANUAL TRIP -->
+<section class="view" id="v-fare">
+  <div class="card">
+    <h2 id="fareTitle" data-t="tripDone">Trip finished</h2>
+    <div id="fareSummary" class="grid2" style="margin-bottom:6px"></div>
+    <div id="manualKmWrap" class="hide">
+      <label class="f" data-t="distanceKm">Distance (km)</label>
+      <input class="sm" id="manualKm" inputmode="decimal" type="number" min="0" step="0.1" placeholder="0">
+    </div>
+    <label class="f" data-t="amountReceived">Amount received</label>
+    <input class="amt" id="fareAmt" inputmode="numeric" type="number" min="0" step="1">
+    <div class="chips" id="fareChips" style="margin-top:10px"></div>
+    <label class="f" data-t="paidBy">Paid by</label>
+    <div class="seg" id="paySeg"><button data-v="cash" class="on" data-t="cash">Cash</button><button data-v="upi">UPI</button></div>
+    <div class="row" style="margin-top:18px">
+      <button class="btn ghost" id="btnFareCancel" data-t="discard">Discard</button>
+      <button class="btn green" id="btnFareSave" data-t="save">Save</button>
+    </div>
+  </div>
+</section>
+
+<!-- EXPENSE -->
+<section class="view" id="v-exp">
+  <div class="card">
+    <h2 data-t="addExpense">Add expense</h2>
+    <div class="chips" id="expCats"></div>
+    <label class="f" data-t="amount">Amount</label>
+    <input class="amt" id="expAmt" inputmode="numeric" type="number" min="0" step="1" placeholder="0">
+    <div class="row" style="margin-top:18px">
+      <button class="btn ghost" id="btnExpCancel" data-t="cancel">Cancel</button>
+      <button class="btn primary" id="btnExpSave" data-t="save">Save</button>
+    </div>
+  </div>
+</section>
+
+<!-- HISTORY -->
+<section class="view" id="v-history"><div class="list" id="historyList"></div></section>
+
+<!-- REPORT -->
+<section class="view" id="v-report">
+  <div class="seg" id="repSeg" style="margin-bottom:14px">
+    <button data-v="today" class="on" data-t="today">Today</button>
+    <button data-v="week" data-t="week">Week</button>
+    <button data-v="month" data-t="month">Month</button>
+  </div>
+  <div class="card" id="repCard"></div>
+  <div class="card">
+    <h2 data-t="last7">Last 7 days (in hand)</h2>
+    <div class="bars" id="bars"></div>
+  </div>
+  <button class="btn green" id="btnShare">💬 <span data-t="share">Share on WhatsApp</span></button>
+  <button class="btn" id="btnCsv" style="margin-top:10px">⬇ <span data-t="exportCsv">Download for Excel</span></button>
+</section>
+
+<!-- SETTINGS -->
+<section class="view" id="v-settings">
+  <div class="card">
+    <h2 data-t="language">Language</h2>
+    <div class="chips" id="langChips"></div>
+  </div>
+  <div class="card">
+    <h2 data-t="fareRates">Fare rates</h2>
+    <p class="note" style="text-align:left;margin:0 0 6px">Default: Bengaluru auto fare. Check against the current official rates.</p>
+    <div class="grid2">
+      <div><label class="f">Minimum fare ₹</label><input class="sm" data-s="minFare" type="number" inputmode="decimal"></div>
+      <div><label class="f">Covers first (km)</label><input class="sm" data-s="minKm" type="number" inputmode="decimal"></div>
+      <div><label class="f">Each extra km ₹</label><input class="sm" data-s="perKm" type="number" inputmode="decimal"></div>
+      <div><label class="f">Waiting ₹ / 15 min</label><input class="sm" data-s="waitPer15" type="number" inputmode="decimal"></div>
+      <div><label class="f">Free waiting (min)</label><input class="sm" data-s="freeWait" type="number" inputmode="decimal"></div>
+      <div><label class="f">Night fare ×</label><input class="sm" data-s="nightMult" type="number" inputmode="decimal" step="0.1"></div>
+      <div><label class="f">Night from (hour)</label><input class="sm" data-s="nightFrom" type="number" min="0" max="23"></div>
+      <div><label class="f">Night until (hour)</label><input class="sm" data-s="nightTo" type="number" min="0" max="23"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Testing</h2>
+    <button class="btn" id="btnDemoTrip">🧪 Demo trip (fake GPS, 10× speed)</button>
+    <button class="btn" id="btnSample" style="margin-top:10px">Load sample week of data</button>
+    <button class="btn danger" id="btnClear" style="margin-top:10px">Delete all data</button>
+    <p class="note">All data stays on this phone. Nothing is uploaded.</p>
+  </div>
+</section>
+</main>
+
+<nav id="nav">
+  <button data-v="home" class="on"><b>🏠</b><span data-t="home">Home</span></button>
+  <button data-v="history"><b>📋</b><span data-t="history">History</span></button>
+  <button data-v="report"><b>📊</b><span data-t="report">Report</span></button>
+  <button data-v="settings"><b>⚙</b><span data-t="settings">Settings</span></button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- i18n ---------------- */
+const I18N = {
+  en:{appName:"Auto Meter",today:"Today",week:"Week",month:"Month",trip:"Trip",startTrip:"Start trip",endTrip:"End trip",trips:"Trips",km:"km",earned:"Earned",spent:"Spent",net:"In hand",
+      addTrip:"Add trip",addExpense:"Add expense",time:"Time",waiting:"Waiting",meterFare:"Meter fare",amountReceived:"Amount received",paidBy:"Paid by",cash:"Cash",
+      save:"Save",cancel:"Cancel",discard:"Discard",home:"Home",history:"History",report:"Report",settings:"Settings",recent:"Recent",
+      fuel:"CNG / Petrol",rent:"Rent",repair:"Repair",food:"Food",other:"Other",share:"Share on WhatsApp",exportCsv:"Download for Excel",
+      gpsFinding:"Finding location…",gpsOk:"GPS on",gpsWeak:"Weak GPS",gpsOff:"GPS blocked",keepOpen:"Keep this screen open during the trip",
+      noEntries:"Nothing recorded yet",night:"Night",language:"Language",fareRates:"Fare rates",last7:"Last 7 days (in hand)",amount:"Amount",
+      tripDone:"Trip finished",manualTrip:"Add trip",distanceKm:"Distance (km)",saved:"Saved",deleted:"Deleted",perKmEarned:"Earned per km",
+      confirmDelete:"Delete this entry?",confirmDiscard:"Discard this trip?",enterAmount:"Enter the amount",manual:"added by hand",expenses:"Expenses",
+      reportFor:"Auto earnings"},
+  kn:{appName:"ಆಟೋ ಮೀಟರ್",today:"ಇಂದು",week:"ವಾರ",month:"ತಿಂಗಳು",trip:"ಸವಾರಿ",startTrip:"ಸವಾರಿ ಶುರು",endTrip:"ಸವಾರಿ ಮುಗಿಸಿ",trips:"ಸವಾರಿಗಳು",km:"ಕಿ.ಮೀ",earned:"ಗಳಿಕೆ",spent:"ಖರ್ಚು",net:"ಕೈಯಲ್ಲಿ",
+      addTrip:"ಸವಾರಿ ಸೇರಿಸಿ",addExpense:"ಖರ್ಚು ಸೇರಿಸಿ",time:"ಸಮಯ",waiting:"ಕಾಯುವಿಕೆ",meterFare:"ಮೀಟರ್ ದರ",amountReceived:"ಪಡೆದ ಹಣ",paidBy:"ಪಾವತಿ",cash:"ನಗದು",
+      save:"ಉಳಿಸಿ",cancel:"ರದ್ದು",discard:"ಬೇಡ",home:"ಮುಖಪುಟ",history:"ಹಿಂದಿನವು",report:"ವರದಿ",settings:"ಸೆಟ್ಟಿಂಗ್ಸ್",recent:"ಇತ್ತೀಚಿನವು",
+      fuel:"CNG / ಪೆಟ್ರೋಲ್",rent:"ಬಾಡಿಗೆ",repair:"ರಿಪೇರಿ",food:"ಊಟ",other:"ಇತರೆ",share:"ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಕಳುಹಿಸಿ",exportCsv:"Excel ಗೆ ಡೌನ್‌ಲೋಡ್",
+      gpsFinding:"ಸ್ಥಳ ಹುಡುಕುತ್ತಿದೆ…",gpsOk:"GPS ಸರಿ ಇದೆ",gpsWeak:"GPS ದುರ್ಬಲ",gpsOff:"GPS ಅನುಮತಿ ಇಲ್ಲ",keepOpen:"ಸವಾರಿ ಮುಗಿಯುವವರೆಗೆ ಈ ಪರದೆ ತೆರೆದಿಡಿ",
+      noEntries:"ಇನ್ನೂ ಏನೂ ದಾಖಲಾಗಿಲ್ಲ",night:"ರಾತ್ರಿ",language:"ಭಾಷೆ",fareRates:"ದರಗಳು",last7:"ಕಳೆದ 7 ದಿನ (ಕೈಯಲ್ಲಿ)",amount:"ಮೊತ್ತ",
+      tripDone:"ಸವಾರಿ ಮುಗಿಯಿತು",manualTrip:"ಸವಾರಿ ಸೇರಿಸಿ",distanceKm:"ದೂರ (ಕಿ.ಮೀ)",saved:"ಉಳಿಸಲಾಗಿದೆ",deleted:"ಅಳಿಸಲಾಗಿದೆ",perKmEarned:"ಪ್ರತಿ ಕಿ.ಮೀ ಗಳಿಕೆ",
+      confirmDelete:"ಇದನ್ನು ಅಳಿಸಬೇಕೆ?",confirmDiscard:"ಈ ಸವಾರಿ ಬೇಡವೇ?",enterAmount:"ಮೊತ್ತ ನಮೂದಿಸಿ",manual:"ಕೈಯಾರೆ ಸೇರಿಸಿದ್ದು",expenses:"ಖರ್ಚುಗಳು",
+      reportFor:"ಆಟೋ ಗಳಿಕೆ"},
+  hi:{appName:"ऑटो मीटर",today:"आज",week:"हफ़्ता",month:"महीना",trip:"सवारी",startTrip:"सवारी शुरू",endTrip:"सवारी खत्म",trips:"सवारियाँ",km:"कि.मी.",earned:"कमाई",spent:"खर्च",net:"हाथ में",
+      addTrip:"सवारी जोड़ें",addExpense:"खर्च जोड़ें",time:"समय",waiting:"इंतज़ार",meterFare:"मीटर किराया",amountReceived:"मिली रकम",paidBy:"भुगतान",cash:"नकद",
+      save:"सेव करें",cancel:"रद्द",discard:"छोड़ें",home:"होम",history:"इतिहास",report:"रिपोर्ट",settings:"सेटिंग्स",recent:"हाल के",
+      fuel:"CNG / पेट्रोल",rent:"किराया (मालिक)",repair:"मरम्मत",food:"खाना",other:"अन्य",share:"व्हाट्सएप पर भेजें",exportCsv:"Excel के लिए डाउनलोड",
+      gpsFinding:"लोकेशन ढूंढ रहे हैं…",gpsOk:"GPS चालू",gpsWeak:"GPS कमज़ोर",gpsOff:"GPS की अनुमति नहीं",keepOpen:"सवारी के दौरान यह स्क्रीन खुली रखें",
+      noEntries:"अभी कुछ दर्ज नहीं",night:"रात",language:"भाषा",fareRates:"किराया दरें",last7:"पिछले 7 दिन (हाथ में)",amount:"रकम",
+      tripDone:"सवारी पूरी",manualTrip:"सवारी जोड़ें",distanceKm:"दूरी (कि.मी.)",saved:"सेव हो गया",deleted:"हटा दिया",perKmEarned:"प्रति कि.मी. कमाई",
+      confirmDelete:"इसे हटाएँ?",confirmDiscard:"यह सवारी छोड़ें?",enterAmount:"रकम डालें",manual:"हाथ से जोड़ा",expenses:"खर्च",
+      reportFor:"ऑटो कमाई"},
+  ta:{appName:"ஆட்டோ மீட்டர்",today:"இன்று",week:"வாரம்",month:"மாதம்",trip:"பயணம்",startTrip:"பயணம் தொடங்கு",endTrip:"பயணம் முடி",trips:"பயணங்கள்",km:"கி.மீ",earned:"வருமானம்",spent:"செலவு",net:"கையில்",
+      addTrip:"பயணம் சேர்",addExpense:"செலவு சேர்",time:"நேரம்",waiting:"காத்திருப்பு",meterFare:"மீட்டர் கட்டணம்",amountReceived:"பெற்ற தொகை",paidBy:"செலுத்தியது",cash:"ரொக்கம்",
+      save:"சேமி",cancel:"ரத்து",discard:"வேண்டாம்",home:"முகப்பு",history:"வரலாறு",report:"அறிக்கை",settings:"அமைப்புகள்",recent:"சமீபத்தியவை",
+      fuel:"CNG / பெட்ரோல்",rent:"வாடகை",repair:"பழுது",food:"சாப்பாடு",other:"மற்றவை",share:"வாட்ஸ்அப்பில் அனுப்பு",exportCsv:"Excel-க்கு பதிவிறக்கு",
+      gpsFinding:"இடம் தேடுகிறது…",gpsOk:"GPS சரி",gpsWeak:"GPS பலவீனம்",gpsOff:"GPS அனுமதி இல்லை",keepOpen:"பயணத்தின் போது இந்த திரையை திறந்து வைக்கவும்",
+      noEntries:"இன்னும் எதுவும் பதிவு இல்லை",night:"இரவு",language:"மொழி",fareRates:"கட்டண விகிதம்",last7:"கடந்த 7 நாட்கள் (கையில்)",amount:"தொகை",
+      tripDone:"பயணம் முடிந்தது",manualTrip:"பயணம் சேர்",distanceKm:"தூரம் (கி.மீ)",saved:"சேமிக்கப்பட்டது",deleted:"நீக்கப்பட்டது",perKmEarned:"கி.மீ-க்கு வருமானம்",
+      confirmDelete:"இதை நீக்கவா?",confirmDiscard:"இந்த பயணம் வேண்டாமா?",enterAmount:"தொகையை உள்ளிடவும்",manual:"கையால் சேர்த்தது",expenses:"செலவுகள்",
+      reportFor:"ஆட்டோ வருமானம்"}
+};
+const LANG_NAMES = {en:"English",kn:"ಕನ್ನಡ",hi:"हिन्दी",ta:"தமிழ்"};
+
+/* ---------------- storage ---------------- */
+const DEFAULT_SETTINGS = {lang:"en",minFare:36,minKm:2,perKm:18,waitPer15:10,freeWait:5,nightMult:1.5,nightFrom:22,nightTo:5};
+function load(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function store(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+let S = Object.assign({}, DEFAULT_SETTINGS, load("am_settings", {}));
+let DB = load("am_data", {trips:[], expenses:[]});
+const saveDB = () => store("am_data", DB);
+const saveS = () => store("am_settings", S);
+
+const t = k => (I18N[S.lang] && I18N[S.lang][k]) || I18N.en[k] || k;
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const rs = n => (Math.round(n) < 0 ? "−₹" : "₹") + Math.abs(Math.round(n)).toLocaleString("en-IN");
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const dayKey = ts => { const d = new Date(ts); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const hhmm = ts => new Date(ts).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
+const fmtDur = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return h ? `${h}:${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}` : `${m}:${String(x).padStart(2,"0")}`; };
+
+function toast(msg){ const el = $("#toast"); el.textContent = msg; el.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(()=>el.classList.remove("on"), 1600); }
+
+/* ---------------- fare ---------------- */
+function isNight(ts){ const h = new Date(ts).getHours(); const a = +S.nightFrom, b = +S.nightTo; return a > b ? (h >= a || h < b) : (h >= a && h < b); }
+function calcFare(km, waitMin, startTs){
+  let f = +S.minFare + Math.max(0, km - S.minKm) * S.perKm;
+  const chargeWait = Math.max(0, waitMin - S.freeWait);
+  f += Math.ceil(chargeWait / 15) * S.waitPer15;
+  if (isNight(startTs)) f *= +S.nightMult;
+  return Math.round(f);
+}
+
+/* ---------------- navigation ---------------- */
+let current = "home";
+function show(v){
+  current = v;
+  $$(".view").forEach(el => el.classList.toggle("on", el.id === "v-" + v));
+  $$("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  $("#nav").classList.toggle("hide", v === "trip" || v === "fare" || v === "exp");
+  window.scrollTo(0,0);
+  if (v === "home") renderHome();
+  if (v === "history") renderHistory();
+  if (v === "report") renderReport();
+  if (v === "settings") renderSettings();
+}
+$$("#nav button").forEach(b => b.onclick = () => show(b.dataset.v));
+
+function applyLang(){
+  document.documentElement.lang = S.lang;
+  $$("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
+  $("#hdrDate").textContent = new Date().toLocaleDateString(S.lang === "en" ? "en-IN" : S.lang + "-IN", {weekday:"short", day:"numeric", month:"short"});
+}
+
+/* ---------------- totals ---------------- */
+function totals(fromTs, toTs){
+  const tr = DB.trips.filter(x => x.end >= fromTs && x.end < toTs);
+  const ex = DB.expenses.filter(x => x.ts >= fromTs && x.ts < toTs);
+  const earned = tr.reduce((a,x)=>a+x.amount,0), spent = ex.reduce((a,x)=>a+x.amount,0);
+  const byCat = {}; ex.forEach(x => byCat[x.cat] = (byCat[x.cat]||0) + x.amount);
+  return {trips:tr.length, km:tr.reduce((a,x)=>a+(x.km||0),0), earned, spent, net:earned-spent,
+          cash:tr.filter(x=>x.pay==="cash").reduce((a,x)=>a+x.amount,0), upi:tr.filter(x=>x.pay==="upi").reduce((a,x)=>a+x.amount,0), byCat};
+}
+const startOfDay = (d=new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+function range(kind){
+  const now = Date.now(), sod = startOfDay();
+  if (kind === "week"){ const d = new Date(); const dow = (d.getDay()+6)%7; return [sod - dow*864e5, now+1]; }
+  if (kind === "month"){ const d = new Date(); return [new Date(d.getFullYear(), d.getMonth(), 1).getTime(), now+1]; }
+  return [sod, now+1];
+}
+
+/* ---------------- home ---------------- */
+function renderHome(){
+  const [a,b] = range("today"); const T = totals(a,b);
+  $("#tTrips").textContent = T.trips; $("#tKm").textContent = T.km.toFixed(1);
+  $("#tEarned").textContent = rs(T.earned); $("#tSpent").textContent = rs(T.spent);
+  $("#tNet").textContent = rs(T.net); $("#tNet").classList.toggle("neg", T.net < 0);
+  const items = allItems().slice(0,5);
+  $("#recentList").innerHTML = items.length ? items.map(itemHTML).join("") : `<div class="empty">${t("noEntries")}</div>`;
+  bindDeletes($("#recentList"));
+}
+
+const CATS = [["fuel","⛽"],["rent","🔑"],["repair","🔧"],["food","🍛"],["other","•"]];
+const catIcon = c => (CATS.find(x=>x[0]===c)||["","•"])[1];
+function allItems(){
+  return [...DB.trips.map(x=>({...x,kind:"trip",ts:x.end})), ...DB.expenses.map(x=>({...x,kind:"exp"}))].sort((a,b)=>b.ts-a.ts);
+}
+function itemHTML(x){
+  if (x.kind === "trip"){
+    const sub = `${hhmm(x.ts)} · ${(x.km||0).toFixed(1)} ${t("km")} · ${x.pay === "upi" ? "UPI" : t("cash")}${x.manual ? " · " + t("manual") : ""}`;
+    return `<div class="item"><div class="ic">🛺</div><div class="mid">${t("trip")}<small>${sub}</small></div><div class="amt in">+${rs(x.amount)}</div><button data-del="trip:${x.id}" aria-label="Delete">✕</button></div>`;
+  }
+  return `<div class="item"><div class="ic">${catIcon(x.cat)}</div><div class="mid">${t(x.cat)}<small>${hhmm(x.ts)}</small></div><div class="amt out">−${rs(x.amount)}</div><button data-del="exp:${x.id}" aria-label="Delete">✕</button></div>`;
+}
+function bindDeletes(root){
+  root.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    if (!confirm(t("confirmDelete"))) return;
+    const [k,id] = b.dataset.del.split(":");
+    if (k === "trip") DB.trips = DB.trips.filter(x=>x.id!==id); else DB.expenses = DB.expenses.filter(x=>x.id!==id);
+    saveDB(); toast(t("deleted")); show(current);
+  });
+}
+
+/* ---------------- active trip ---------------- */
+let A = load("am_active", null);   // {start, km, waitSec, last:{lat,lon,ts}, lastMoveAt, demo}
+let watchId = null, tick = null, wakeLock = null, gpsState = "finding";
+const saveA = () => store("am_active", A);
+
+function hav(a, b){
+  const R = 6371000, r = Math.PI/180;
+  const dLat = (b.lat-a.lat)*r, dLon = (b.lon-a.lon)*r;
+  const s = Math.sin(dLat/2)**2 + Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLon/2)**2;
+  return 2*R*Math.asin(Math.sqrt(s));
+}
+
+function onPos(p){
+  const c = p.coords, pt = {lat:c.latitude, lon:c.longitude, ts:p.timestamp || Date.now()};
+  if (c.accuracy > 50){ setGps("weak"); return; }
+  setGps("ok");
+  if (!A.last){ A.last = pt; saveA(); return; }
+  const d = hav(A.last, pt), dt = Math.max(1, (pt.ts - A.last.ts)/1000), v = d/dt;
+  if (d < Math.max(10, c.accuracy*0.6)) return;   // jitter while standing still
+  if (v > 33) { A.last = pt; saveA(); return; }    // >120 km/h: GPS jump, skip distance
+  A.km += d/1000; A.last = pt;
+  if (v > 1.5) A.lastMoveAt = Date.now();
+  saveA(); renderLive();
+}
+function onPosErr(e){ setGps(e.code === 1 ? "off" : "weak"); }
+function setGps(s){
+  gpsState = s;
+  const pill = $("#gpsPill");
+  pill.classList.toggle("ok", s === "ok"); pill.classList.toggle("bad", s === "off" || s === "weak");
+  $("#gpsText").textContent = A && A.demo ? "Demo" : t({ok:"gpsOk",weak:"gpsWeak",off:"gpsOff",finding:"gpsFinding"}[s]);
+}
+
+async function keepAwake(){ try{ if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); }catch(e){} }
+document.addEventListener("visibilitychange", () => { if (A && document.visibilityState === "visible") keepAwake(); });
+
+function startTrip(demo=false){
+  A = {start:Date.now(), km:0, waitSec:0, last:null, lastMoveAt:Date.now(), demo};
+  saveA(); runTrip();
+}
+function runTrip(){
+  show("trip"); setGps("finding"); keepAwake();
+  if (A.demo){
+    setGps("ok");
+  } else if ("geolocation" in navigator){
+    watchId = navigator.geolocation.watchPosition(onPos, onPosErr, {enableHighAccuracy:true, maximumAge:0, timeout:20000});
+  } else setGps("off");
+  let demoT = 0;
+  tick = setInterval(() => {
+    if (A.demo){
+      demoT++;
+      const moving = (demoT % 40) < 32;           // drives, then stops in traffic
+      if (moving){ A.km += 0.07; A.lastMoveAt = Date.now(); }  // ~10x real speed
+    }
+    if (Date.now() - A.lastMoveAt > 30000 || (A.demo && Date.now() - A.lastMoveAt > 1500)) A.waitSec += A.demo ? 10 : 1;
+    saveA(); renderLive();
+  }, 1000);
+  renderLive();
+}
+function renderLive(){
+  if (!A) return;
+  const waitMin = A.waitSec/60;
+  $("#liveKm").textContent = A.km.toFixed(2);
+  $("#liveFare").textContent = rs(calcFare(A.km, waitMin, A.start));
+  $("#liveTime").textContent = fmtDur((Date.now()-A.start)/1000);
+  $("#liveWait").textContent = Math.floor(waitMin) + " min";
+  $("#nightPill").classList.toggle("hide", !isNight(A.start));
+  $("#nightMult").textContent = S.nightMult;
+}
+function stopTracking(){
+  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+  watchId = null; clearInterval(tick); tick = null;
+  try{ wakeLock && wakeLock.release(); }catch(e){} wakeLock = null;
+}
+
+/* ---------------- fare confirm ---------------- */
+let pending = null, pay = "cash";
+function openFare(trip){
+  pending = trip; pay = "cash";
+  const manual = !!trip.manual;
+  $("#fareTitle").textContent = manual ? t("manualTrip") : t("tripDone");
+  $("#manualKmWrap").classList.toggle("hide", !manual);
+  $("#manualKm").value = "";
+  $("#fareSummary").innerHTML = manual ? "" :
+    `<div class="stat"><b>${trip.km.toFixed(2)}</b><span>${t("km")}</span></div>
+     <div class="stat"><b>${fmtDur((trip.end-trip.start)/1000)}</b><span>${t("time")}</span></div>
+     <div class="stat" style="grid-column:span 2"><b>${rs(trip.meter)}</b><span>${t("meterFare")}</span></div>`;
+  $("#fareAmt").value = manual ? "" : trip.meter;
+  renderFareChips();
+  $$("#paySeg button").forEach(b => b.classList.toggle("on", b.dataset.v === pay));
+  show("fare");
+  if (manual) setTimeout(()=>$("#fareAmt").focus(), 50);
+}
+function renderFareChips(){
+  const m = pending.manual ? 0 : pending.meter;
+  const opts = pending.manual ? [50,80,100,150,200,300] :
+    [...new Set([m, Math.ceil(m/10)*10, Math.ceil(m/10)*10+10, Math.ceil(m/10)*10+20, Math.ceil(m/50)*50])].sort((a,b)=>a-b);
+  $("#fareChips").innerHTML = opts.map(v => `<button class="chip" data-v="${v}">${rs(v)}</button>`).join("");
+  $$("#fareChips .chip").forEach(c => c.onclick = () => { $("#fareAmt").value = c.dataset.v; $$("#fareChips .chip").forEach(x=>x.classList.toggle("on", x===c)); });
+}
+$$("#paySeg button").forEach(b => b.onclick = () => { pay = b.dataset.v; $$("#paySeg button").forEach(x=>x.classList.toggle("on", x===b)); });
+$("#manualKm").oninput = () => {
+  const km = parseFloat($("#manualKm").value) || 0;
+  if (km > 0 && !$("#fareAmt").value) $("#fareAmt").placeholder = calcFare(km, 0, Date.now());
+};
+$("#btnFareSave").onclick = () => {
+  let amount = parseFloat($("#fareAmt").value);
+  if (!(amount >= 0) || $("#fareAmt").value === ""){
+    if (pending.manual && $("#fareAmt").placeholder && +$("#fareAmt").placeholder > 0) amount = +$("#fareAmt").placeholder;
+    else { toast(t("enterAmount")); $("#fareAmt").focus(); return; }
+  }
+  const rec = {id:uid(), start:pending.start, end:pending.end, km:pending.km, meter:pending.meter, waitMin:pending.waitMin||0, amount:Math.round(amount), pay, manual:!!pending.manual};
+  if (pending.manual){ rec.km = parseFloat($("#manualKm").value) || 0; rec.end = rec.start = Date.now(); rec.meter = rec.km ? calcFare(rec.km,0,rec.start) : null; }
+  DB.trips.push(rec); saveDB(); pending = null;
+  toast(t("saved")); show("home");
+};
+$("#btnFareCancel").onclick = () => {
+  if (!pending.manual && !confirm(t("confirmDiscard"))) return;
+  pending = null; show("home");
+};
+
+/* ---------------- buttons ---------------- */
+$("#btnStart").onclick = () => startTrip(false);
+$("#btnDemoTrip").onclick = () => startTrip(true);
+$("#btnEnd").onclick = () => {
+  stopTracking();
+  const end = Date.now(), waitMin = A.waitSec/60;
+  const trip = {start:A.start, end, km:A.km, waitMin, meter:calcFare(A.km, waitMin, A.start)};
+  A = null; try{ localStorage.removeItem("am_active"); }catch(e){}
+  openFare(trip);
+};
+$("#btnAddTrip").onclick = () => openFare({manual:true, start:Date.now(), end:Date.now(), km:0, meter:0});
+
+let expCat = "fuel";
+$("#btnAddExp").onclick = () => {
+  expCat = "fuel"; $("#expAmt").value = "";
+  $("#expCats").innerHTML = CATS.map(([c,i]) => `<button class="chip${c===expCat?" on":""}" data-c="${c}">${i} ${t(c)}</button>`).join("");
+  $$("#expCats .chip").forEach(b => b.onclick = () => { expCat = b.dataset.c; $$("#expCats .chip").forEach(x=>x.classList.toggle("on", x===b)); });
+  show("exp"); setTimeout(()=>$("#expAmt").focus(), 50);
+};
+$("#btnExpCancel").onclick = () => show("home");
+$("#btnExpSave").onclick = () => {
+  const amount = parseFloat($("#expAmt").value);
+  if (!(amount > 0)){ toast(t("enterAmount")); return; }
+  DB.expenses.push({id:uid(), ts:Date.now(), cat:expCat, amount:Math.round(amount)}); saveDB();
+  toast(t("saved")); show("home");
+};
+
+/* ---------------- history ---------------- */
+function renderHistory(){
+  const items = allItems();
+  if (!items.length){ $("#historyList").innerHTML = `<div class="empty">${t("noEntries")}</div>`; return; }
+  const groups = {};
+  items.forEach(x => (groups[dayKey(x.ts)] ||= []).push(x));
+  $("#historyList").innerHTML = Object.entries(groups).map(([k, arr]) => {
+    const d = new Date(k+"T00:00");
+    const net = arr.reduce((a,x)=>a + (x.kind==="trip" ? x.amount : -x.amount), 0);
+    const label = d.toLocaleDateString(S.lang==="en"?"en-IN":S.lang+"-IN",{weekday:"short",day:"numeric",month:"short"});
+    return `<div class="day"><span>${label}</span><small>${t("net")}: ${rs(net)}</small></div>` + arr.map(itemHTML).join("");
+  }).join("");
+  bindDeletes($("#historyList"));
+}
+
+/* ---------------- report ---------------- */
+let repKind = "today";
+$$("#repSeg button").forEach(b => b.onclick = () => { repKind = b.dataset.v; $$("#repSeg button").forEach(x=>x.classList.toggle("on", x===b)); renderReport(); });
+function renderReport(){
+  const [a,b] = range(repKind), T = totals(a,b);
+  const cats = Object.entries(T.byCat).map(([c,v]) => `<div class="kv"><span>${catIcon(c)} ${t(c)}</span><b>−${rs(v)}</b></div>`).join("");
+  $("#repCard").innerHTML = `
+    <div class="stats">
+      <div class="stat"><b>${T.trips}</b><span>${t("trips")}</span></div>
+      <div class="stat"><b>${T.km.toFixed(1)}</b><span>${t("km")}</span></div>
+    </div>
+    <div class="kv" style="margin-top:10px"><span>${t("earned")}</span><b style="color:var(--green)">${rs(T.earned)}</b></div>
+    <div class="kv"><span>&nbsp;&nbsp;${t("cash")}</span><b>${rs(T.cash)}</b></div>
+    <div class="kv"><span>&nbsp;&nbsp;UPI</span><b>${rs(T.upi)}</b></div>
+    ${cats}
+    <div class="kv"><span>${t("perKmEarned")}</span><b>${T.km > 0 ? rs(T.earned/T.km) : "–"}</b></div>
+    <div class="net"><span>${t("net")}</span><b class="${T.net<0?"neg":""}">${rs(T.net)}</b></div>`;
+  // last 7 days bars
+  const days = []; for (let i=6;i>=0;i--){ const s = startOfDay() - i*864e5; days.push({s, T:totals(s, s+864e5)}); }
+  const max = Math.max(1, ...days.map(d=>Math.abs(d.T.net)));
+  $("#bars").innerHTML = days.map(d => {
+    const h = Math.round(Math.abs(d.T.net)/max*100);
+    const lbl = new Date(d.s).toLocaleDateString(S.lang==="en"?"en-IN":S.lang+"-IN",{weekday:"narrow"});
+    return `<div class="b"><em>${d.T.net ? Math.round(d.T.net/100)/10+"k" : ""}</em><i class="${d.T.net<0?"neg":""}" style="height:${h}%"></i>${lbl}</div>`;
+  }).join("");
+}
+function shareText(){
+  const [a,b] = range(repKind), T = totals(a,b);
+  const period = t(repKind);
+  const lines = [`🛺 ${t("reportFor")} – ${period} (${new Date().toLocaleDateString("en-IN")})`,
+    `${t("trips")}: ${T.trips}`, `${t("km")}: ${T.km.toFixed(1)}`,
+    `${t("earned")}: ${rs(T.earned)} (${t("cash")} ${rs(T.cash)}, UPI ${rs(T.upi)})`,
+    `${t("spent")}: ${rs(T.spent)}`, `✅ ${t("net")}: ${rs(T.net)}`];
+  return lines.join("\n");
+}
+$("#btnShare").onclick = async () => {
+  const text = shareText();
+  if (navigator.share){ try{ await navigator.share({text}); return; }catch(e){ if (e.name === "AbortError") return; } }
+  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+};
+$("#btnCsv").onclick = () => {
+  const rows = [["date","time","type","category","km","meter_fare","amount","payment"]];
+  allItems().slice().reverse().forEach(x => rows.push(x.kind==="trip"
+    ? [dayKey(x.ts), hhmm(x.ts), "trip", x.manual?"manual":"gps", (x.km||0).toFixed(2), x.meter ?? "", x.amount, x.pay]
+    : [dayKey(x.ts), hhmm(x.ts), "expense", x.cat, "", "", -x.amount, ""]));
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿"+csv], {type:"text/csv"}));
+  a.download = `auto-meter-${dayKey(Date.now())}.csv`; a.click();
+};
+
+/* ---------------- settings ---------------- */
+function renderSettings(){
+  $("#langChips").innerHTML = Object.entries(LANG_NAMES).map(([k,n]) => `<button class="chip${S.lang===k?" on":""}" data-l="${k}">${n}</button>`).join("");
+  $$("#langChips .chip").forEach(b => b.onclick = () => { S.lang = b.dataset.l; saveS(); applyLang(); renderSettings(); });
+  $$("[data-s]").forEach(inp => { inp.value = S[inp.dataset.s]; inp.onchange = () => { const v = parseFloat(inp.value); if (!isNaN(v)) { S[inp.dataset.s] = v; saveS(); toast(t("saved")); } }; });
+}
+$("#btnClear").onclick = () => {
+  if (!confirm("Delete ALL trips and expenses from this phone? This cannot be undone.")) return;
+  DB = {trips:[], expenses:[]}; saveDB(); toast(t("deleted")); show("home");
+};
+$("#btnSample").onclick = () => {
+  const sod = startOfDay();
+  for (let d=6; d>=0; d--){
+    const base = sod - d*864e5;
+    const n = 9 + Math.floor(Math.random()*7);
+    for (let i=0;i<n;i++){
+      const st = base + (7*3600 + i*(12*3600/n) + Math.random()*1800)*1000;
+      if (st > Date.now()) break;
+      const km = Math.round((1.2 + Math.random()*7)*10)/10, meter = calcFare(km, Math.random()*8, st);
+      DB.trips.push({id:uid(), start:st, end:st+km*240000, km, meter, waitMin:0, amount: Math.random()<.3 ? Math.ceil(meter/10)*10+10 : meter, pay: Math.random()<.55?"upi":"cash", manual: Math.random()<.15});
+    }
+    if (base + 8*3600e3 < Date.now()) DB.expenses.push({id:uid(), ts:base+8*3600e3, cat:"fuel", amount:300+Math.round(Math.random()*150)});
+    if (base + 21*3600e3 < Date.now() && d%2===0) DB.expenses.push({id:uid(), ts:base+21*3600e3, cat:"food", amount:80+Math.round(Math.random()*40)});
+  }
+  saveDB(); toast(t("saved")); show("report");
+};
+
+/* ---------------- boot ---------------- */
+applyLang();
+if (A) runTrip(); else show("home");
+if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
