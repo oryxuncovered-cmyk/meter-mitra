@@ -1,0 +1,8 @@
+{
+  "appId": "app.metermitra.driver",
+  "appName": "Meter Mitra",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#F6F4EE"
+  }
+}

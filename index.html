@@ -307,6 +307,8 @@ nav button.on b{background:var(--yellow);border-radius:10px;padding:2px 12px}
 <div class="toast" id="toast"></div>
 
 <script>
+/* running inside the Android app (Capacitor) instead of a browser? */
+const IS_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 /* ---------------- i18n ---------------- */
 const I18N = {
   en:{appName:"Meter Mitra",today:"Today",week:"Week",month:"Month",trip:"Trip",startTrip:"Start trip",endTrip:"End trip",trips:"Trips",km:"km",earned:"Earned",spent:"Spent",net:"In hand",
@@ -370,9 +372,9 @@ function load(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.par
 function store(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 let S = Object.assign({}, DEFAULT_SETTINGS, load("am_settings", {}));
 let DB = load("am_data", {trips:[], expenses:[]});
-DB.customers ||= []; DB.custTrips ||= []; DB.custPays ||= [];
+DB.customers = DB.customers || []; DB.custTrips = DB.custTrips || []; DB.custPays = DB.custPays || [];
 const saveDB = () => store("am_data", DB);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const custById = id => DB.customers.find(c => c.id === id);
 const saveS = () => store("am_settings", S);
 
@@ -464,7 +466,7 @@ const itemNet = x => x.kind === "exp" ? -x.amount : x.kind === "ctrip" ? 0 : x.a
 function itemHTML(x){
   if (x.kind === "ctrip"){
     const c = custById(x.cid) || {name:"?", rate:0};
-    return `<div class="item"><div class="ic">👥</div><div class="mid">${esc(c.name)}<small>${hhmm(x.ts)} · ${t(x.legs===2?"roundTrip":"oneWay")} · ${t("prepaid")}</small></div><div class="amt" style="color:var(--muted)">${rs(x.legs*(x.rate ?? c.rate))}</div><button data-del="ctrip:${x.id}" aria-label="Delete">✕</button></div>`;
+    return `<div class="item"><div class="ic">👥</div><div class="mid">${esc(c.name)}<small>${hhmm(x.ts)} · ${t(x.legs===2?"roundTrip":"oneWay")} · ${t("prepaid")}</small></div><div class="amt" style="color:var(--muted)">${rs(x.legs*(x.rate != null ? x.rate : c.rate))}</div><button data-del="ctrip:${x.id}" aria-label="Delete">✕</button></div>`;
   }
   if (x.kind === "cpay"){
     const c = custById(x.cid) || {name:"?"};
@@ -640,7 +642,7 @@ function renderHistory(){
   const items = allItems();
   if (!items.length){ $("#historyList").innerHTML = `<div class="empty">${t("noEntries")}</div>`; return; }
   const groups = {};
-  items.forEach(x => (groups[dayKey(x.ts)] ||= []).push(x));
+  items.forEach(x => (groups[dayKey(x.ts)] = groups[dayKey(x.ts)] || []).push(x));
   $("#historyList").innerHTML = Object.entries(groups).map(([k, arr]) => {
     const d = new Date(k+"T00:00");
     const net = arr.reduce((a,x)=>a + itemNet(x), 0);
@@ -689,14 +691,15 @@ function shareText(){
 $("#btnShare").onclick = async () => {
   const text = shareText();
   if (navigator.share){ try{ await navigator.share({text}); return; }catch(e){ if (e.name === "AbortError") return; } }
-  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+  const wa = "https://wa.me/?text=" + encodeURIComponent(text);
+  if (IS_APP) location.href = wa; else window.open(wa, "_blank");
 };
 $("#btnCsv").onclick = () => {
   const rows = [["date","time","type","category","km","meter_fare","amount","payment"]];
   allItems().slice().reverse().forEach(x => {
     const c = custById(x.cid) || {};
-    rows.push(x.kind==="trip" ? [dayKey(x.ts), hhmm(x.ts), "trip", x.manual?"manual":"gps", (x.km||0).toFixed(2), x.meter ?? "", x.amount, x.pay]
-      : x.kind==="ctrip" ? [dayKey(x.ts), hhmm(x.ts), "regular_ride", c.name||"", ((c.km||0)*x.legs).toFixed(2), x.legs*(x.rate ?? c.rate ?? 0), 0, "prepaid"]
+    rows.push(x.kind==="trip" ? [dayKey(x.ts), hhmm(x.ts), "trip", x.manual?"manual":"gps", (x.km||0).toFixed(2), (x.meter != null ? x.meter : ""), x.amount, x.pay]
+      : x.kind==="ctrip" ? [dayKey(x.ts), hhmm(x.ts), "regular_ride", c.name||"", ((c.km||0)*x.legs).toFixed(2), x.legs*(x.rate != null ? x.rate : (c.rate || 0)), 0, "prepaid"]
       : x.kind==="cpay" ? [dayKey(x.ts), hhmm(x.ts), "regular_payment_"+x.month, c.name||"", "", "", x.amount, x.pay]
       : [dayKey(x.ts), hhmm(x.ts), "expense", x.cat, "", "", -x.amount, ""]);
   });
@@ -750,7 +753,7 @@ function custMonth(cid, mk){
   const trips = DB.custTrips.filter(x => x.cid===cid && x.ts>=a && x.ts<b);
   const c = custById(cid);
   const paid = DB.custPays.filter(x => x.cid===cid && x.month===mk).reduce((s,x)=>s+x.amount,0);
-  const used = trips.reduce((s,x)=>s + x.legs*(x.rate ?? c.rate), 0);
+  const used = trips.reduce((s,x)=>s + x.legs*(x.rate != null ? x.rate : c.rate), 0);
   return {trips, rides:trips.reduce((s,x)=>s+x.legs,0), paid, used, bal:paid-used};
 }
 const monthLabel = mk => { const [y,m] = mk.split("-"); return new Date(+y, +m-1, 1).toLocaleDateString(S.lang==="en"?"en-IN":S.lang+"-IN",{month:"long",year:"numeric"}); };
@@ -826,7 +829,7 @@ function renderCustDetail(){
   const def = cdMonth === monthKey(today) ? today : new Date(b - 864e5);
   $("#cdDate").value = dayKey(def.getTime()); $("#cdDate").min = dayKey(a); $("#cdDate").max = dayKey(Math.min(b - 1, Date.now()));
   const items = [...M.trips.map(x=>({...x,kind:"ctrip"})), ...DB.custPays.filter(x=>x.cid===c.id && x.month===cdMonth).map(x=>({...x,kind:"cpay"}))].sort((p,q)=>q.ts-p.ts);
-  const groups = {}; items.forEach(x => (groups[dayKey(x.ts)] ||= []).push(x));
+  const groups = {}; items.forEach(x => (groups[dayKey(x.ts)] = groups[dayKey(x.ts)] || []).push(x));
   $("#cdLog").innerHTML = items.length ? Object.entries(groups).map(([k,arr]) => {
     const label = new Date(k+"T00:00").toLocaleDateString(S.lang==="en"?"en-IN":S.lang+"-IN",{weekday:"short",day:"numeric",month:"short"});
     return `<div class="day"><span>${label}</span></div>` + arr.map(itemHTML).join("");
@@ -872,7 +875,8 @@ $("#btnCpSave").onclick = () => {
 /* ---------------- boot ---------------- */
 applyLang();
 if (A) runTrip(); else show("home");
-if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+if (IS_APP) $("#btnCsv").classList.add("hide");   // file downloads need a native plugin; coming later
+if (!IS_APP && "serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
